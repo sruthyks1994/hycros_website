@@ -56,10 +56,10 @@
   "legal": {
     "legalName": "",
     "registeredAddress": "",
-    "grievanceOfficer": "",
-    "hostingProvider": "",
+    "grievanceOfficer": "Sruthy",
+    "hostingProvider": "Cloudflare",
     "hostingLocation": "",
-    "emailProvider": "",
-    "logRetention": ""
+    "emailProvider": "Zoho",
+    "logRetention": "kept for up to 30 days, then deleted"
   }
 }
