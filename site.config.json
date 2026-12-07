@@ -3,6 +3,10 @@
   "appUrl": "https://app.hycros.com",
   "signupUrl": "https://signup.hycros.com/signup",
   "signupOpen": true,
+  "development": {
+    "appUrl": "http://localhost:5173",
+    "signupUrl": "http://127.0.0.1:4100/signup"
+  },
   "demoUrl": "",
   "contactEmail": "support@hycros.com",
   "customers": [

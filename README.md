@@ -8,6 +8,12 @@ node build.mjs            # build into dist
 node build.mjs --serve    # build and serve on http://localhost:4300
 ```
 
+## Development and production
+
+`APP_ENV=development` in `.env` points the sign-up and app links at the local product (the `development` block in
+`site.config.json`). `APP_ENV=production`, or no setting, uses the live addresses. `.env` is not in git, so the server
+keeps its own.
+
 ## Layout
 
 | Path                | What                                                                                          |

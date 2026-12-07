@@ -91,9 +91,20 @@ const picker = (extraClass = "") =>
         )}">${escape(symbol(code))} ${code}</button>`
     )
     .join("")}</div>`;
-// APP_URL and SIGNUP_URL in the environment override site.config.json for one build, for a staging or local test of the
-// sign-up path without editing the config (for example SIGNUP_URL=http://127.0.0.1:4100/signup).
-const appUrl = process.env.APP_URL || config.appUrl;
+// Settings from .env next to this file; variables already in the environment win.
+const envFile = join(root, ".env");
+const env = {};
+for (const line of existsSync(envFile) ? readFileSync(envFile, "utf8").split(/\r?\n/) : []) {
+  const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
+  if (m) env[m[1]] = m[2].replace(/^(["'])(.*)\1$/, "$2");
+}
+Object.assign(env, process.env);
+// APP_ENV=development uses the "development" addresses in site.config.json. Anything else, or no .env at all, is
+// production, so a server or Cloudflare build never links to localhost by accident.
+const appEnv = env.APP_ENV === "development" ? "development" : "production";
+const urls = appEnv === "development" ? { ...config, ...config.development } : config;
+// APP_URL and SIGNUP_URL override either one, for a staging test.
+const appUrl = env.APP_URL || urls.appUrl;
 // Self-serve sign-up switch. "signupOpen": false in site.config.json (or SIGNUP_OPEN=0 for one build) turns the free
 // trial off everywhere without deleting it, for while the product servers are not ready:
 //  - every trial link (data-trial) becomes a "Book a demo" link to demoUrl, or to the contact page when that is empty.
@@ -125,7 +136,7 @@ const tokens = {
   SITE_URL: config.siteUrl.replace(/\/$/, ""),
   APP_URL: appUrl.replace(/\/$/, ""),
   APP_HOST: new URL(appUrl).host,
-  SIGNUP_URL: process.env.SIGNUP_URL || config.signupUrl,
+  SIGNUP_URL: env.SIGNUP_URL || urls.signupUrl,
   // "Book a demo": a calendar link set as demoUrl in site.config.json. Empty means no button anywhere on the site.
   // With sign-up closed the main button already books the demo, so this second one is left out.
   DEMO_BTN: config.demoUrl && signupOpen
@@ -693,7 +704,7 @@ writeFileSync(
   join(dist, "robots.txt"),
   `User-agent: *\nAllow: /\n\nSitemap: ${tokens.SITE_URL}/sitemap.xml\n`,
 );
-console.log(`Built ${pages.length} pages into ${dist}${signupOpen ? "" : " (sign-up closed: trial links book a demo)"}`);
+console.log(`Built ${pages.length} pages (${appEnv}) into ${dist}${signupOpen ? "" : " (sign-up closed: trial links book a demo)"}`);
 for (const w of warnings) console.warn(`  Before launch: ${w}`);
 
 if (process.argv.includes("--serve")) {
